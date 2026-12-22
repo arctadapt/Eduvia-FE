@@ -116,7 +116,12 @@ export default function WorkspaceLayout() {
   }, [navigate, location.pathname, location.search]);
   const signOut = () => navigate("/logout", { replace: true });
   return (
-    <div className="workspace">
+    <div
+      className={
+        "workspace" +
+        (location.pathname === "/reports" ? " reports-workspace" : "")
+      }
+    >
       <a href="#content" className="skip">
         Lewati navigasi
       </a>
