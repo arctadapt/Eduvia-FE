@@ -229,17 +229,50 @@
 .popover {
   min-width: 218px;
 }
-.popover .mobile-report-link {
-  display: none;
-}
 @media (max-width: 760px) {
-  .desktop-only {
-    display: none;
-  }
-  .popover .mobile-report-link {
-    display: flex;
-  }
   .workspace-nav {
     gap: 0;
+  }
+}
+@media (max-width: 760px) {
+  .report-table {
+    min-width: 0;
+  }
+  .report-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .report-table,
+  .report-table tbody,
+  .report-table tr {
+    display: block;
+    width: 100%;
+  }
+  .report-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .report-table tr:last-child {
+    border-bottom: 0;
+  }
+  .report-table td {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 10px;
+    border: 0;
+    padding: 4px 0;
+  }
+  .report-table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 550;
+  }
+  .report-table td[data-label="Materi"],
+  .report-table td[data-label="Nama"] {
+    font-weight: 650;
   }
 }

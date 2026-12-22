@@ -30,6 +30,7 @@ const items = [
   { to: "/dashboard", label: "Agenda", icon: FiCalendar },
   { to: "/add", label: "Tambah", icon: FiPlus, mobile: true },
   { to: "/history", label: "Riwayat", icon: FiClock },
+  { to: "/reports", label: "Laporan", icon: FiBarChart2 },
   { to: "/profile", label: "Profil", icon: FiUser, mobile: true },
 ];
 export default function WorkspaceLayout() {
@@ -125,15 +126,7 @@ export default function WorkspaceLayout() {
             <Brand />
           </Link>
           <nav className="workspace-nav" aria-label="Navigasi utama">
-            {[
-              ...items,
-              {
-                to: "/reports",
-                label: "Laporan",
-                icon: FiBarChart2,
-                desktop: true,
-              },
-            ].map(({ to, label, icon: Icon, mobile, desktop }) => (
+            {items.map(({ to, label, icon: Icon, mobile }) => (
               <NavLink
                 key={to}
                 to={to === "/add" ? addPath : to}
@@ -145,7 +138,6 @@ export default function WorkspaceLayout() {
                 className={({ isActive }) =>
                   "nav-item" +
                   (mobile ? " mobile-only" : "") +
-                  (desktop ? " desktop-only" : "") +
                   (isActive ? " active" : "")
                 }
               >
@@ -164,9 +156,6 @@ export default function WorkspaceLayout() {
               <Link to="/profile">
                 <FiUser />
                 Profil saya
-              </Link>
-              <Link to="/reports" className="mobile-report-link">
-                <FiBarChart2 /> Laporan
               </Link>
               {user?.role === "admin" && (
                 <Link to="/admin">

@@ -191,17 +191,19 @@ export default function ReportsPage() {
                 <tbody>
                   {rows.map((p) => (
                     <tr key={p.id_rencana}>
-                      <td>
+                      <td data-label="Jadwal">
                         {formatShortDate(p.jadwal)} · {formatTime(p.jadwal)}
                       </td>
-                      <td>{p.judul_materi}</td>
-                      <td>
+                      <td data-label="Materi">{p.judul_materi}</td>
+                      <td data-label="Kelas">
                         {p.kelas} · {p.jurusan}
                       </td>
                       {user?.role === "admin" && (
-                        <td>{p.owner_name || "Belum ditetapkan"}</td>
+                        <td data-label="Guru">
+                          {p.owner_name || "Belum ditetapkan"}
+                        </td>
                       )}
-                      <td>{reportStatus(p, now)}</td>
+                      <td data-label="Status">{reportStatus(p, now)}</td>
                     </tr>
                   ))}
                 </tbody>

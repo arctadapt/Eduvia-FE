@@ -79,9 +79,11 @@ function AdminWorkspace() {
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id_user}>
-                    <td>{u.nama_lengkap}</td>
-                    <td>{u.role === "admin" ? "Admin" : "Guru"}</td>
-                    <td>
+                    <td data-label="Nama">{u.nama_lengkap}</td>
+                    <td data-label="Peran">
+                      {u.role === "admin" ? "Admin" : "Guru"}
+                    </td>
+                    <td data-label="Jadwal aktif">
                       {plans.filter((p) => p.owner_id === u.id_user).length}
                     </td>
                   </tr>
