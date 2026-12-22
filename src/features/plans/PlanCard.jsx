@@ -1,88 +1,68 @@
 import PropTypes from "prop-types";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
-  FiArrowUpRight,
-  FiBookOpen,
+  FiCheckCircle,
+  FiChevronRight,
   FiClock,
-  FiLayers,
   FiPaperclip,
+  FiXCircle,
 } from "react-icons/fi";
 import { motion } from "motion/react";
-import { formatShortDate, formatTime } from "../../utils/dates";
-export function Status({ value }) {
+import { formatTime } from "../../utils/dates";
+
+export function Status({ value, future = false }) {
+  const pending = value === null || value === undefined || (future && !value);
+  const Icon = pending ? FiClock : value ? FiCheckCircle : FiXCircle;
   return (
     <span
-      className={
-        "status " +
-        (value === true
-          ? "status-green"
-          : value === false
-            ? "status-red"
-            : "status-neutral")
-      }
+      className={"status " + (pending ? "neutral" : value ? "green" : "red")}
     >
-      <span />
-      {value === true
-        ? "Dihadiri"
-        : value === false
-          ? "Tidak dihadiri"
-          : "Belum dicatat"}
+      <Icon />
+      {pending
+        ? future
+          ? "Terjadwal"
+          : "Belum dicatat"
+        : value
+          ? "Dihadiri"
+          : "Tidak dihadiri"}
     </span>
   );
 }
-export default function PlanCard({ plan, history = false, index = 0 }) {
+Status.propTypes = { value: PropTypes.bool, future: PropTypes.bool };
+export default function PlanCard({ plan, history = false, index = 0, now }) {
+  const location = useLocation();
   return (
     <motion.article
-      className="plan-card panel"
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: Math.min(index, 5) * 0.045 }}
-      whileHover={{ y: -3 }}
+      transition={{ duration: 0.23, delay: Math.min(index, 4) * 0.035 }}
     >
       <Link
+        className="plan-row"
         to={
           (history ? "/detail-history/" : "/detail-materi/") + plan.id_rencana
         }
-        className="plan-link"
+        state={{ back: location.pathname + location.search }}
       >
-        <div className="plan-top">
-          <span className="plan-icon">
-            <FiBookOpen />
-          </span>
-          <FiArrowUpRight className="plan-arrow" />
+        <time dateTime={plan.jadwal}>{formatTime(plan.jadwal)}</time>
+        <div className="plan-title">
+          <h3>{plan.judul_materi}</h3>
+          <p>
+            {plan.kelas} · {plan.jurusan}{" "}
+            {plan.upload && <FiPaperclip aria-label="Ada lampiran" />}
+          </p>
         </div>
-        <h3>{plan.judul_materi}</h3>
-        <p className="plan-desc">{plan.deskripsi}</p>
-        <div className="plan-meta">
-          <span>
-            <FiLayers />
-            {plan.kelas} · {plan.jurusan}
-          </span>
-          <span>
-            <FiClock />
-            {formatShortDate(plan.jadwal)} · {formatTime(plan.jadwal)}
-          </span>
-        </div>
-        <div className="plan-bottom">
-          <Status value={plan.is_assigned} />
-          {plan.upload && (
-            <span title="Memiliki lampiran" className="muted">
-              <FiPaperclip />
-            </span>
-          )}
-        </div>
+        <Status value={plan.is_assigned} future={new Date(plan.jadwal) > now} />
+        <FiChevronRight className="row-chevron" />
       </Link>
     </motion.article>
   );
 }
-
-Status.propTypes = { value: PropTypes.bool };
 PlanCard.propTypes = {
   plan: PropTypes.shape({
     id_rencana: PropTypes.oneOfType([PropTypes.number, PropTypes.string])
       .isRequired,
     judul_materi: PropTypes.string,
-    deskripsi: PropTypes.string,
     kelas: PropTypes.string,
     jurusan: PropTypes.string,
     jadwal: PropTypes.string,
@@ -91,4 +71,5 @@ PlanCard.propTypes = {
   }).isRequired,
   history: PropTypes.bool,
   index: PropTypes.number,
+  now: PropTypes.instanceOf(Date).isRequired,
 };

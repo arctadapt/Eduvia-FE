@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import {
   FiArrowLeft,
   FiBookOpen,
@@ -25,6 +25,7 @@ import {
 import { errorMessage } from "../../services/api";
 import { formatDay, formatTime } from "../../utils/dates";
 import { Feedback } from "../../components/Feedback";
+import { useClock } from "../../hooks/useClock";
 import { Status } from "./PlanCard";
 
 export default function PlanDetailPage({ history = false }) {
@@ -45,17 +46,22 @@ export default function PlanDetailPage({ history = false }) {
     try {
       await action();
     } catch (err) {
+      setConfirm(false);
       toast.error(errorMessage(err));
     } finally {
       setBusy("");
     }
   }
-  const back = history ? "/history" : "/dashboard";
+  const location = useLocation();
+  const now = useClock();
+  const back = location.state?.back || (history ? "/history" : "/dashboard");
   return (
     <>
       <Link className="back-link" to={back}>
         <FiArrowLeft />{" "}
-        {history ? "Kembali ke riwayat" : "Kembali ke ringkasan"}
+        {back.startsWith("/history")
+          ? "Kembali ke riwayat"
+          : "Kembali ke agenda"}
       </Link>
       <Feedback {...resource}>
         {plan && (
@@ -66,11 +72,18 @@ export default function PlanDetailPage({ history = false }) {
                   {history ? "Riwayat pembelajaran" : "Detail pembelajaran"}
                 </p>
                 <h1>{plan.judul_materi}</h1>
-                <Status value={plan.is_assigned} />
+                <Status
+                  value={plan.is_assigned}
+                  future={new Date(plan.jadwal) > now}
+                />
               </div>
               {!history && (
                 <div className="actions">
-                  <Link className="button secondary" to={"/edit/" + id}>
+                  <Link
+                    className="button secondary"
+                    to={"/edit/" + id}
+                    state={{ back }}
+                  >
                     <FiEdit2 /> Edit
                   </Link>
                   <button
@@ -152,13 +165,18 @@ export default function PlanDetailPage({ history = false }) {
                       <p>
                         {history
                           ? "Status yang tercatat."
-                          : "Catat kehadiran pada jadwal ini."}
+                          : new Date(plan.jadwal) > now
+                            ? "Status tidak hadir tersedia saat kelas dimulai."
+                            : "Catat kehadiran pada jadwal ini."}
                       </p>
                     </div>
                   </div>
                   <div className="fields">
                     {history ? (
-                      <Status value={plan.is_assigned} />
+                      <Status
+                        value={plan.is_assigned}
+                        future={new Date(plan.jadwal) > now}
+                      />
                     ) : (
                       <div className="attendance-actions">
                         {[true, false].map((value) => (
@@ -166,7 +184,11 @@ export default function PlanDetailPage({ history = false }) {
                             key={String(value)}
                             className={
                               "attendance-button " +
-                              (value ? "attend" : "absent") +
+                              (value
+                                ? "attend"
+                                : new Date(plan.jadwal) > now
+                                  ? "scheduled"
+                                  : "absent") +
                               (plan.is_assigned === value ? " selected" : "")
                             }
                             disabled={!!busy}
@@ -178,8 +200,18 @@ export default function PlanDetailPage({ history = false }) {
                               })
                             }
                           >
-                            {value ? <FiCheckCircle /> : <FiXCircle />}
-                            {value ? "Dihadiri" : "Tidak dihadiri"}
+                            {value ? (
+                              <FiCheckCircle />
+                            ) : new Date(plan.jadwal) > now ? (
+                              <FiCalendar />
+                            ) : (
+                              <FiXCircle />
+                            )}
+                            {value
+                              ? "Dihadiri"
+                              : new Date(plan.jadwal) > now
+                                ? "Terjadwal"
+                                : "Tidak dihadiri"}
                           </button>
                         ))}
                       </div>
@@ -190,11 +222,12 @@ export default function PlanDetailPage({ history = false }) {
             </div>
             <dialog
               ref={dialog}
+              aria-labelledby="confirm-title"
               className="confirm-dialog"
               onCancel={() => setConfirm(false)}
             >
               <div>
-                <h2>Hapus jadwal?</h2>
+                <h2 id="confirm-title">Hapus jadwal?</h2>
                 <p>
                   Jadwal “{plan.judul_materi}” akan dihapus dari daftar aktif.
                 </p>
@@ -212,7 +245,7 @@ export default function PlanDetailPage({ history = false }) {
                       perform("delete", async () => {
                         await deletePlan(id);
                         toast.success("Jadwal dihapus.");
-                        navigate(back);
+                        navigate(back, { replace: true });
                       })
                     }
                   >

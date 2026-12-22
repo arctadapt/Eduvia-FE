@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Link,
   NavLink,
@@ -7,141 +7,142 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
-  FiGrid,
-  FiPlusSquare,
+  FiCalendar,
+  FiPlus,
   FiClock,
   FiUser,
   FiLogOut,
-  FiMenu,
-  FiX,
-  FiChevronRight,
+  FiChevronDown,
 } from "react-icons/fi";
 import { motion } from "motion/react";
+import { toast } from "react-toastify";
 import Brand from "./Brand";
-import { logout } from "../services/auth";
-import { formatDay } from "../utils/dates";
+import { asDay, dayKey } from "../utils/agenda";
+import { startOfDay } from "../utils/dates";
+import { initials, storedName } from "../utils/account";
 
 const items = [
-  { to: "/dashboard", label: "Ringkasan", icon: FiGrid },
-  { to: "/add", label: "Tambah jadwal", icon: FiPlusSquare },
+  { to: "/dashboard", label: "Agenda", icon: FiCalendar },
+  { to: "/add", label: "Tambah", icon: FiPlus, mobile: true },
   { to: "/history", label: "Riwayat", icon: FiClock },
-  { to: "/profile", label: "Profil", icon: FiUser },
+  { to: "/profile", label: "Profil", icon: FiUser, mobile: true },
 ];
-function storedName() {
-  try {
-    return (
-      JSON.parse(localStorage.getItem("eduvia-user"))?.nama_lengkap || "Pengguna"
-    );
-  } catch {
-    return "Pengguna";
-  }
-}
 export default function WorkspaceLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [name, setName] = useState(storedName);
-  const [busy, setBusy] = useState(false);
+  const selected =
+    location.pathname === "/dashboard"
+      ? asDay(new URLSearchParams(location.search).get("day"))
+      : null;
+  const addPath =
+    selected && selected >= startOfDay()
+      ? "/add?day=" + dayKey(selected)
+      : "/add";
+  const menu = useRef(null);
+  const main = useRef(null);
   useEffect(() => {
-    setMobileOpen(false);
+    const panel = menu.current;
+    const close = (e) => {
+      if (!panel.contains(e.target)) panel.open = false;
+    };
+    const escape = (e) => {
+      if (e.key === "Escape" && panel.open) {
+        panel.open = false;
+        panel.querySelector("summary").focus();
+      }
+    };
+    const update = () => setName(storedName());
+    document.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("focusin", close);
+    window.addEventListener("eduvia:profile", update);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("focusin", close);
+      window.removeEventListener("eduvia:profile", update);
+    };
+  }, []);
+  useEffect(() => {
+    menu.current.open = false;
     window.scrollTo(0, 0);
+    main.current.focus({ preventScroll: true });
   }, [location.pathname]);
   useEffect(() => {
-    const update = () => setName(storedName());
-    const expire = () => navigate("/", { replace: true });
-    window.addEventListener("eduvia:profile", update);
-    window.addEventListener("eduvia:expired", expire);
-    return () => {
-      window.removeEventListener("eduvia:profile", update);
-      window.removeEventListener("eduvia:expired", expire);
+    const expired = () => {
+      toast.info("Sesi berakhir. Silakan masuk kembali.");
+      navigate("/", {
+        replace: true,
+        state: { from: location.pathname + location.search },
+      });
     };
-  }, [navigate]);
-  async function signOut() {
-    setBusy(true);
-    try {
-      await logout();
-    } catch {
-      /* Local logout is still possible offline. */
-    }
-    localStorage.removeItem("token");
-    localStorage.removeItem("eduvia-user");
-    navigate("/", { replace: true });
-  }
-  const activeLabel =
-    items.find((item) => location.pathname === item.to)?.label ||
-    (location.pathname.startsWith("/edit") ? "Edit jadwal" : "Detail materi");
+    window.addEventListener("eduvia:expired", expired);
+    return () => window.removeEventListener("eduvia:expired", expired);
+  }, [navigate, location.pathname, location.search]);
+  const signOut = () => navigate("/logout", { replace: true });
   return (
     <div className="workspace">
-      {mobileOpen && (
-        <button
-          className="sidebar-overlay"
-          aria-label="Tutup navigasi"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-      <aside className={"sidebar" + (mobileOpen ? " sidebar-open" : "")}>
-        <Link to="/dashboard" aria-label="Eduvia, ringkasan">
-          <Brand light />
-        </Link>
-        <nav aria-label="Navigasi utama">
-          {items.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              className={({ isActive }) =>
-                "nav-item" + (isActive ? " active" : "")
-              }
-              key={to}
-              to={to}
-            >
-              <Icon />
-              <span>{label}</span>
-              <FiChevronRight className="nav-chevron" />
-            </NavLink>
-          ))}
-        </nav>
-        <div className="side-bottom">
-          <div className="account">
-            <div className="avatar">{name.slice(0, 2).toUpperCase()}</div>
-            <div>
-              <strong>{name}</strong>
-              <small>Akun Eduvia</small>
-            </div>
-          </div>
-          <button className="nav-item logout" onClick={signOut} disabled={busy}>
-            <FiLogOut />
-            {busy ? "Keluar…" : "Keluar"}
-          </button>
-        </div>
-      </aside>
-      <div className="workspace-main">
-        <header className="topbar">
-          <div className="breadcrumb">
-            <button
-              className="mobile-toggle icon-button"
-              aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
-              aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen((v) => !v)}
-            >
-              {mobileOpen ? <FiX /> : <FiMenu />}
-            </button>
-            <span>Ruang kerja</span>
-            <FiChevronRight />
-            <strong>{activeLabel}</strong>
-          </div>
-          <div className="topbar-date">{formatDay(new Date())}</div>
-          <Link to="/profile" className="top-avatar" aria-label="Buka profil">
-            {name[0]?.toUpperCase()}
+      <a href="#content" className="skip">
+        Lewati navigasi
+      </a>
+      <header className="topbar">
+        <div className="shell topbar-inner">
+          <Link to="/dashboard" aria-label="Beranda Eduvia">
+            <Brand />
           </Link>
-        </header>
-        <motion.main
-          key={location.pathname}
-          className="page"
-          initial={{ opacity: 0, y: 9 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <Outlet />
-        </motion.main>
-      </div>
+          <nav className="workspace-nav" aria-label="Navigasi utama">
+            {items.map(({ to, label, icon: Icon, mobile }) => (
+              <NavLink
+                key={to}
+                to={to === "/add" ? addPath : to}
+                state={
+                  to === "/add" && location.pathname === "/dashboard"
+                    ? { back: location.pathname + location.search }
+                    : undefined
+                }
+                className={({ isActive }) =>
+                  "nav-item" +
+                  (mobile ? " mobile-only" : "") +
+                  (isActive ? " active" : "")
+                }
+              >
+                <Icon />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <details className="account-menu" ref={menu}>
+            <summary aria-label="Menu akun">
+              <span className="avatar">{initials(name)}</span>
+              <span className="account-name">{name}</span>
+              <FiChevronDown />
+            </summary>
+            <div className="popover">
+              <Link to="/profile">
+                <FiUser />
+                Profil saya
+              </Link>
+              <button onClick={signOut}>
+                <FiLogOut />
+                Keluar
+              </button>
+            </div>
+          </details>
+        </div>
+      </header>
+      <motion.main
+        ref={main}
+        tabIndex={-1}
+        id="content"
+        className="shell page"
+        key={location.pathname}
+        initial={{ opacity: 0, y: 7 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.21 }}
+      >
+        <Outlet context={{ name, signOut }} />
+      </motion.main>
     </div>
   );
 }

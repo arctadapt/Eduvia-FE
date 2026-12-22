@@ -1,16 +1,8 @@
-import PropTypes from "prop-types";
-export default function Brand({ light = false }) {
+export default function Brand() {
   return (
-    <div className={"brand" + (light ? " brand-light" : "")}>
-      <img src="/eduvia-mark.svg" alt="" />
-      <div>
-        <strong>
-          eduvia<span>.</span>
-        </strong>
-        <small>Rencana Pembelajaran Online</small>
-      </div>
-    </div>
+    <span className="brand">
+      <img width="40" height="40" src="/eduvia-mark.svg" alt="" />
+      Eduvia
+    </span>
   );
 }
-
-Brand.propTypes = { light: PropTypes.bool };

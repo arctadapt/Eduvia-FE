@@ -1,5 +1,8 @@
+import { useOutletContext } from "react-router-dom";
+import { initials } from "../../utils/account";
+import PageLines from "../../components/PageLines";
 import { useEffect, useState } from "react";
-import { FiEdit2, FiUser, FiCheck, FiShield } from "react-icons/fi";
+import { FiEdit2, FiUser, FiCheck, FiLogOut } from "react-icons/fi";
 import { toast } from "react-toastify";
 import PageHeader from "../../components/PageHeader";
 import { Feedback } from "../../components/Feedback";
@@ -7,6 +10,7 @@ import { useResource } from "../../hooks/useResource";
 import { profile, updateProfile } from "../../services/auth";
 import { errorMessage } from "../../services/api";
 export default function ProfilePage() {
+  const { signOut } = useOutletContext();
   const resource = useResource(profile);
   const user = resource.data;
   const [editing, setEditing] = useState(false);
@@ -35,20 +39,22 @@ export default function ProfilePage() {
   }
   return (
     <>
-      <PageHeader
-        title="Profil saya"
-        description="Kelola identitas akun Eduvia Anda."
-      />
+      <PageHeader title="Profil saya" />
       <Feedback {...resource}>
         {user && (
           <div className="profile-grid">
             <div className="panel profile-card">
-              <div className="profile-cover" />
+              <div className="profile-cover">
+                <PageLines />
+              </div>
               <div className="profile-avatar">
-                {user.nama_lengkap.slice(0, 2).toUpperCase()}
+                {initials(user.nama_lengkap)}
               </div>
               <h2>{user.nama_lengkap}</h2>
-              <p>Akun Eduvia</p>
+              <button className="button secondary" onClick={signOut}>
+                <FiLogOut />
+                Keluar
+              </button>
             </div>
             <div className="panel editor-main">
               <div className="panel-heading">
@@ -57,7 +63,7 @@ export default function ProfilePage() {
                 </span>
                 <div>
                   <h2>Informasi akun</h2>
-                  <p>Identitas yang digunakan untuk masuk.</p>
+                  <p>Gunakan nama pengguna terbaru saat masuk kembali.</p>
                 </div>
                 {!editing && (
                   <button
@@ -98,7 +104,14 @@ export default function ProfilePage() {
                     >
                       Batal
                     </button>
-                    <button className="button primary" disabled={busy}>
+                    <button
+                      className="button primary"
+                      disabled={
+                        busy ||
+                        !name.trim() ||
+                        name.trim() === user.nama_lengkap
+                      }
+                    >
                       <FiCheck /> {busy ? "Menyimpan…" : "Simpan"}
                     </button>
                   </div>
@@ -115,10 +128,6 @@ export default function ProfilePage() {
                   </div>
                 </div>
               )}
-              <div className="profile-note">
-                <FiShield />
-                <span>Nama pengguna digunakan saat masuk ke akun.</span>
-              </div>
             </div>
           </div>
         )}

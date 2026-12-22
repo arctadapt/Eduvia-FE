@@ -75,3 +75,37 @@ test("local datetime and file validation", () => {
   assert.ok(validateAttachment({ name: "malware.exe", size: 10 }));
   assert.ok(validateAttachment({ name: "large.pdf", size: 21 * 1024 * 1024 }));
 });
+
+import { asDay, dayKey, weekDates, scheduleFor } from "../src/utils/agenda.js";
+test("week strip crosses a year boundary in local time", () => {
+  const week = weekDates(new Date(2027, 0, 1));
+  assert.equal(dayKey(week[0]), "2026-12-28");
+  assert.equal(dayKey(week[6]), "2027-01-03");
+  assert.equal(asDay("2027-02-31"), null);
+  assert.equal(asDay("a"), null);
+});
+test("agenda separates future defaults from completed attendance", () => {
+  const agenda = scheduleFor(data, {}, now);
+  assert.equal(agenda.count, 3);
+  assert.equal(agenda.todayCount, 1);
+  assert.equal(agenda.weekCount, 3);
+  assert.equal(agenda.next.id_rencana, 1);
+  assert.equal(agenda.attended.absent, 1);
+  assert.equal(agenda.attended.attended, 0);
+  assert.equal(
+    scheduleFor(data, { history: true, status: "false" }, now).count,
+    1,
+  );
+  assert.equal(
+    scheduleFor(
+      data,
+      { day: "2026-12-22", q: "HiRa", grade: "Kelas X", major: "PPLG" },
+      now,
+    ).count,
+    1,
+  );
+  assert.equal(
+    scheduleFor(data, { day: "2026-12-22", grade: "Kelas XI" }, now).count,
+    0,
+  );
+});
