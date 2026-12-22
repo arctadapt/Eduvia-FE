@@ -2,7 +2,7 @@ import PropTypes from "prop-types";
 export default function Brand({ light = false }) {
   return (
     <div className={"brand" + (light ? " brand-light" : "")}>
-      <img src="/logo.png" alt="" />
+      <img src="/eduvia-mark.svg" alt="" />
       <div>
         <strong>
           eduvia<span>.</span>

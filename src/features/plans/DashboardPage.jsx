@@ -105,8 +105,8 @@ export default function DashboardPage() {
               <div />
               <div />
             </div>
-            <div className="banner-flower">
-              <img src="/logo.png" alt="" />
+            <div className="banner-mark">
+              <img src="/eduvia-mark.svg" alt="" />
             </div>
           </div>
         </section>
@@ -140,7 +140,7 @@ export default function DashboardPage() {
         </div>
         <div className="section-toolbar">
           <div>
-            <h2>Jadwal pembelajaran</h2>
+            <h2>Jadwal</h2>
             <p>Kelola materi hari ini dan jadwal mendatang.</p>
           </div>
           <div className="search-field">

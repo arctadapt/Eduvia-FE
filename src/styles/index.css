@@ -190,7 +190,7 @@ select:focus {
   height: 44px;
   object-fit: contain;
   border-radius: 12px;
-  background: #f7e6ec;
+  background: transparent;
 }
 .brand strong {
   font-size: 29px;
@@ -211,9 +211,6 @@ select:focus {
 }
 .brand-light {
   color: #fff;
-}
-.brand-light img {
-  background: #58384b;
 }
 .brand-light small {
   color: #d7c4cf;
@@ -279,101 +276,6 @@ select:focus {
   height: 850px;
   right: -365px;
   bottom: -350px;
-}
-.auth-preview {
-  background: #fffffff7;
-  border: 1px solid #ffffff30;
-  border-radius: 18px;
-  color: var(--ink);
-  padding: 21px;
-  margin-top: 42px;
-  box-shadow: 0 24px 85px #160a1d55;
-  max-width: 450px;
-}
-.preview-header,
-.preview-header > div,
-.preview-bottom,
-.preview-bottom > div {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.preview-header {
-  justify-content: space-between;
-  margin-bottom: 18px;
-  font-size: 12px;
-}
-.preview-header > div svg {
-  color: var(--accent);
-}
-.preview-header > span {
-  font-size: 10px;
-  color: #8c7b85;
-}
-.preview-lesson {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  border: 1px solid #f0e8ed;
-  border-radius: 11px;
-  padding: 11px;
-  margin-bottom: 9px;
-}
-.preview-lesson > div:nth-child(2) {
-  flex: 1;
-}
-.preview-lesson strong {
-  font-size: 13px;
-  display: block;
-}
-.preview-lesson small {
-  font-size: 11px;
-  color: #8a7c86;
-  display: block;
-  margin-top: 5px;
-}
-.preview-date {
-  display: grid;
-  place-items: center;
-  background: #f9e5ed;
-  color: #a04468;
-  min-width: 50px;
-  border-radius: 9px;
-  padding: 7px;
-}
-.preview-date strong {
-  font-size: 19px;
-}
-.preview-date small {
-  margin-top: 0;
-}
-.preview-date.light {
-  background: #f3f0f2;
-  color: #695361;
-}
-.preview-check {
-  color: #367953;
-  background: #e8f6ed;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-}
-.preview-book {
-  color: #a67d92;
-}
-.preview-bottom {
-  justify-content: space-between;
-  color: #8c7884;
-  font-size: 11px;
-  margin-top: 14px;
-}
-.preview-bottom > div > span {
-  width: 7px;
-  height: 7px;
-  background: #64a97a;
-  border-radius: 50%;
 }
 .auth-body {
   position: relative;
@@ -748,7 +650,7 @@ select:focus {
 .banner-tile div:last-child {
   width: 64%;
 }
-.banner-flower {
+.banner-mark {
   position: absolute;
   right: -5%;
   bottom: 13px;
@@ -758,7 +660,7 @@ select:focus {
   transform: rotate(13deg);
   box-shadow: 0 15px 40px #1a0d1b50;
 }
-.banner-flower img {
+.banner-mark img {
   width: 88px;
   height: 88px;
   display: block;
@@ -1474,7 +1376,7 @@ select:focus {
   .banner-tile {
     right: -8%;
   }
-  .banner-flower {
+  .banner-mark {
     right: -10%;
   }
   .welcome-banner h2 {

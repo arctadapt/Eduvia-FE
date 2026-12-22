@@ -4,9 +4,6 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   FiArrowRight,
-  FiBookOpen,
-  FiCalendar,
-  FiCheck,
   FiEye,
   FiEyeOff,
   FiLock,
@@ -38,50 +35,6 @@ function AuthVisual() {
             Kelola materi, jadwal, dan catatan kehadiran dalam satu ruang kerja
             yang terorganisir.
           </p>
-        </motion.div>
-        <motion.div
-          className="auth-preview"
-          initial={{ opacity: 0, y: 36, rotate: -2 }}
-          animate={{ opacity: 1, y: 0, rotate: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
-          <div className="preview-header">
-            <div>
-              <FiCalendar />
-              <strong>Jadwal pembelajaran</strong>
-            </div>
-            <span>Contoh tampilan</span>
-          </div>
-          <div className="preview-lesson">
-            <div className="preview-date">
-              <strong>08</strong>
-              <small>Sen</small>
-            </div>
-            <div>
-              <strong>Hiragana &amp; Katakana</strong>
-              <small>Kelas X · PPLG</small>
-            </div>
-            <span className="preview-check">
-              <FiCheck />
-            </span>
-          </div>
-          <div className="preview-lesson">
-            <div className="preview-date light">
-              <strong>09</strong>
-              <small>Sel</small>
-            </div>
-            <div>
-              <strong>Percakapan sehari-hari</strong>
-              <small>Kelas XI · TKJ</small>
-            </div>
-            <FiBookOpen className="preview-book" />
-          </div>
-          <div className="preview-bottom">
-            <div>
-              <span /> Materi siap digunakan
-            </div>
-            <FiArrowRight />
-          </div>
         </motion.div>
       </div>
     </div>
