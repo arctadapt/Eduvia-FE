@@ -1,5 +1,5 @@
 import PropTypes from "prop-types";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useOutletContext } from "react-router-dom";
 import {
   FiCheckCircle,
   FiChevronRight,
@@ -31,6 +31,7 @@ export function Status({ value, future = false }) {
 Status.propTypes = { value: PropTypes.bool, future: PropTypes.bool };
 export default function PlanCard({ plan, history = false, index = 0, now }) {
   const location = useLocation();
+  const { user } = useOutletContext();
   return (
     <motion.article
       initial={{ opacity: 0, y: 5 }}
@@ -49,6 +50,9 @@ export default function PlanCard({ plan, history = false, index = 0, now }) {
           <h3>{plan.judul_materi}</h3>
           <p>
             {plan.kelas} · {plan.jurusan}{" "}
+            {user?.role === "admin" && (
+              <span>· {plan.owner_name || "Belum ditetapkan"} </span>
+            )}
             {plan.upload && <FiPaperclip aria-label="Ada lampiran" />}
           </p>
         </div>
@@ -68,6 +72,7 @@ PlanCard.propTypes = {
     jadwal: PropTypes.string,
     is_assigned: PropTypes.bool,
     upload: PropTypes.string,
+    owner_name: PropTypes.string,
   }).isRequired,
   history: PropTypes.bool,
   index: PropTypes.number,

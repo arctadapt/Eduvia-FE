@@ -1,11 +1,18 @@
 import PropTypes from "prop-types";
 import { useState, useRef, useCallback } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useParams,
+  useOutletContext,
+} from "react-router-dom";
 import { FiArrowLeft, FiCalendar, FiCheck, FiFileText } from "react-icons/fi";
 import { toast } from "react-toastify";
 import PageHeader from "../../components/PageHeader";
 import { Feedback } from "../../components/Feedback";
 import { useResource } from "../../hooks/useResource";
+import { listUsers } from "../../services/auth";
 import { createPlan, getPlan, updatePlan } from "../../services/plans";
 import { errorMessage } from "../../services/api";
 import { planPayload } from "../../services/attachments";
@@ -33,12 +40,35 @@ function initialValues(initial, search) {
     time,
   };
 }
+function OwnerPicker({ value, onChange }) {
+  const resource = useResource(listUsers);
+  return (
+    <Feedback {...resource}>
+      <label>
+        Guru penanggung jawab
+        <select name="owner_id" value={value} onChange={onChange}>
+          <option value="">Akun saya</option>
+          {resource.data?.map((u) => (
+            <option key={u.id_user} value={u.id_user}>
+              {u.nama_lengkap}
+            </option>
+          ))}
+        </select>
+      </label>
+    </Feedback>
+  );
+}
+OwnerPicker.propTypes = { value: PropTypes.string, onChange: PropTypes.func };
 function PlanForm({ initial, id }) {
   const navigate = useNavigate();
   const { search, state } = useLocation();
   const back = state?.back || "/dashboard";
   const cancel = id ? "/detail-materi/" + id : back;
-  const [defaults] = useState(() => initialValues(initial, search));
+  const { user } = useOutletContext();
+  const [defaults] = useState(() => ({
+    ...initialValues(initial, search),
+    owner_id: "",
+  }));
   const [form, setForm] = useState(defaults);
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
@@ -103,6 +133,9 @@ function PlanForm({ initial, id }) {
               <h2>Materi kelas</h2>
             </div>
             <div className="fields">
+              {user?.role === "admin" && !id && (
+                <OwnerPicker value={form.owner_id} onChange={change} />
+              )}
               <label>
                 Judul materi
                 <input

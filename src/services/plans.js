@@ -24,4 +24,11 @@ export async function downloadPlan(id, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export const displayFileName = (name) =>
-  (name || "").split("/").pop().replace(/^[\da-f-]{36}--/i, "");
+  (name || "")
+    .split("/")
+    .pop()
+    .replace(/^[\da-f-]{36}--/i, "");
+export const transferPlan = async (id, owner_id) =>
+  (await api.put("/rencana/owner/" + id, { owner_id })).data;
+export const listReminders = async () =>
+  (await api.get("/rencana/reminders")).data;

@@ -13,9 +13,14 @@ import {
   FiUser,
   FiLogOut,
   FiChevronDown,
+  FiBarChart2,
+  FiUsers,
+  FiSmartphone,
 } from "react-icons/fi";
 import { motion } from "motion/react";
 import { toast } from "react-toastify";
+import { profile } from "../services/auth";
+import { useReminders } from "../features/app/reminders";
 import Brand from "./Brand";
 import { asDay, dayKey } from "../utils/agenda";
 import { startOfDay } from "../utils/dates";
@@ -31,6 +36,27 @@ export default function WorkspaceLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const [name, setName] = useState(storedName);
+  const [user, setUser] = useState(null);
+  const [userLoading, setUserLoading] = useState(true);
+  useReminders(user?.id_user, location.pathname);
+  useEffect(() => {
+    let active = true;
+    profile()
+      .then((data) => {
+        if (active) {
+          setUser(data);
+          setName(data.nama_lengkap);
+          localStorage.setItem("eduvia-user", JSON.stringify(data));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setUserLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
   const selected =
     location.pathname === "/dashboard"
       ? asDay(new URLSearchParams(location.search).get("day"))
@@ -52,7 +78,14 @@ export default function WorkspaceLayout() {
         panel.querySelector("summary").focus();
       }
     };
-    const update = () => setName(storedName());
+    const update = () => {
+      setName(storedName());
+      try {
+        setUser(JSON.parse(localStorage.getItem("eduvia-user")));
+      } catch {
+        /* ignore invalid storage */
+      }
+    };
     document.addEventListener("keydown", escape);
     document.addEventListener("pointerdown", close);
     document.addEventListener("focusin", close);
@@ -92,7 +125,15 @@ export default function WorkspaceLayout() {
             <Brand />
           </Link>
           <nav className="workspace-nav" aria-label="Navigasi utama">
-            {items.map(({ to, label, icon: Icon, mobile }) => (
+            {[
+              ...items,
+              {
+                to: "/reports",
+                label: "Laporan",
+                icon: FiBarChart2,
+                desktop: true,
+              },
+            ].map(({ to, label, icon: Icon, mobile, desktop }) => (
               <NavLink
                 key={to}
                 to={to === "/add" ? addPath : to}
@@ -104,6 +145,7 @@ export default function WorkspaceLayout() {
                 className={({ isActive }) =>
                   "nav-item" +
                   (mobile ? " mobile-only" : "") +
+                  (desktop ? " desktop-only" : "") +
                   (isActive ? " active" : "")
                 }
               >
@@ -123,6 +165,17 @@ export default function WorkspaceLayout() {
                 <FiUser />
                 Profil saya
               </Link>
+              <Link to="/reports" className="mobile-report-link">
+                <FiBarChart2 /> Laporan
+              </Link>
+              {user?.role === "admin" && (
+                <Link to="/admin">
+                  <FiUsers /> Kelola pengguna
+                </Link>
+              )}
+              <Link to="/app-settings">
+                <FiSmartphone /> Aplikasi & pengingat
+              </Link>
               <button onClick={signOut}>
                 <FiLogOut />
                 Keluar
@@ -141,7 +194,7 @@ export default function WorkspaceLayout() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.21 }}
       >
-        <Outlet context={{ name, signOut }} />
+        <Outlet context={{ name, signOut, user, userLoading }} />
       </motion.main>
     </div>
   );

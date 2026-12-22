@@ -25,11 +25,12 @@ function PasswordField({ confirm = false, register }) {
           type={shown ? "text" : "password"}
           autoComplete={register ? "new-password" : "current-password"}
           required
+          minLength={register ? 8 : undefined}
           placeholder={
             confirm
               ? "Ketik ulang kata sandi"
               : register
-                ? "Buat kata sandi"
+                ? "Minimal 8 karakter"
                 : "Masukkan kata sandi"
           }
           onKeyUp={(e) => setCaps(e.getModifierState("CapsLock"))}

@@ -1,0 +1,245 @@
+.report-toolbar {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.report-toolbar label {
+  display: grid;
+  gap: 6px;
+  flex: 0 1 230px;
+  min-width: 140px;
+}
+.report-downloads {
+  margin-left: auto;
+}
+.report-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.report-stat {
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+}
+.report-stat span {
+  color: var(--muted);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.report-stat span svg {
+  color: var(--accent);
+  font-size: 18px;
+}
+.report-stat strong {
+  font: 780 clamp(28px, 3vw, 40px) / 1 var(--display);
+}
+.report-chart,
+.report-table-panel {
+  padding: 22px;
+  margin-bottom: 18px;
+}
+.chart-bars {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(7px, 3vw, 40px);
+  margin: 26px auto 16px;
+  max-width: 660px;
+}
+.chart-column {
+  display: grid;
+  gap: 7px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.chart-track {
+  height: 148px;
+  display: flex;
+  flex-direction: column-reverse;
+  background: #f5f2f4;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.chart-segment {
+  width: 100%;
+  transition: height 0.3s ease;
+}
+.attended {
+  background: #6a9f88;
+}
+.absent {
+  background: #bd687e;
+}
+.upcoming {
+  background: #bd97af;
+}
+.pending {
+  background: #d5cbd3;
+}
+.chart-legend {
+  display: flex;
+  justify-content: center;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chart-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.report-note {
+  margin-top: 16px;
+  font-size: 13px;
+}
+.table-scroll {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  min-width: 490px;
+}
+.report-table th,
+.report-table td {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.report-table th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.report-table tr:last-child td {
+  border-bottom: 0;
+}
+.report-empty {
+  padding: 30px 0;
+  text-align: center;
+}
+.admin-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.admin-plans {
+  display: grid;
+  gap: 10px;
+  margin-top: 15px;
+}
+.admin-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 240px) auto;
+  align-items: end;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.admin-plan > div {
+  min-width: 0;
+  align-self: center;
+}
+.admin-plan label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.admin-plan p {
+  font-size: 13px;
+}
+.app-settings {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+.app-setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.app-setting p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+@media (max-width: 760px) {
+  .report-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .report-stat,
+  .report-chart,
+  .report-table-panel {
+    padding: 15px;
+  }
+  .report-toolbar label {
+    flex: 1 1 140px;
+  }
+  .report-downloads {
+    width: 100%;
+    margin: 0;
+    justify-content: stretch;
+  }
+  .report-downloads button {
+    flex: 1;
+  }
+  .admin-plan {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .admin-plan > div {
+    grid-column: 1/-1;
+  }
+  .report-table-panel .panel-heading {
+    flex-wrap: wrap;
+  }
+  .app-setting {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .app-setting .button {
+    width: 100%;
+  }
+}
+.calendar-download {
+  margin-top: 14px;
+  width: 100%;
+}
+.topbar-inner {
+  gap: clamp(20px, 4vw, 64px);
+}
+.workspace-nav {
+  gap: 16px;
+}
+.popover {
+  min-width: 218px;
+}
+.popover .mobile-report-link {
+  display: none;
+}
+@media (max-width: 760px) {
+  .desktop-only {
+    display: none;
+  }
+  .popover .mobile-report-link {
+    display: flex;
+  }
+  .workspace-nav {
+    gap: 0;
+  }
+}

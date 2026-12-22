@@ -25,6 +25,7 @@ import {
 import { errorMessage } from "../../services/api";
 import { formatDay, formatTime } from "../../utils/dates";
 import { Feedback } from "../../components/Feedback";
+import { downloadCalendar } from "../../utils/calendar";
 import { useClock } from "../../hooks/useClock";
 import { Status } from "./PlanCard";
 
@@ -156,7 +157,24 @@ export default function PlanDetailPage({ history = false }) {
                         </strong>
                       </div>
                     </div>
+                    {plan.owner_name && (
+                      <div>
+                        <FiBookOpen />
+                        <div>
+                          <small>Guru</small>
+                          <strong>{plan.owner_name}</strong>
+                        </div>
+                      </div>
+                    )}
                   </div>
+                  {new Date(plan.jadwal) > now && (
+                    <button
+                      className="button secondary calendar-download"
+                      onClick={() => downloadCalendar(plan)}
+                    >
+                      <FiCalendar /> Tambah ke kalender
+                    </button>
+                  )}
                 </div>
                 <div className="panel editor-main">
                   <div className="panel-heading">
@@ -195,7 +213,10 @@ export default function PlanDetailPage({ history = false }) {
                             aria-pressed={plan.is_assigned === value}
                             onClick={() =>
                               perform("assign", async () => {
-                                resource.setData(await assignPlan(id, value));
+                                resource.setData({
+                                  ...plan,
+                                  ...(await assignPlan(id, value)),
+                                });
                                 toast.success("Status kehadiran diperbarui.");
                               })
                             }

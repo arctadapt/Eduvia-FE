@@ -12,7 +12,7 @@ Rencana Pelaksanaan Pembelajaran Online — ruang kerja guru untuk menyusun mate
 - `src/app`: routing dan layout aplikasi.
 - `src/components`: komponen UI bersama.
 - `src/config`: konfigurasi lingkungan.
-- `src/features`: UI berdasarkan fitur auth, plans, profile.
+- `src/features`: UI berdasarkan fitur auth, plans, profile, reports, admin, app.
 - `src/hooks`: pengelolaan data async.
 - `src/services`: komunikasi REST API.
 - `src/styles`: token desain, layout, responsive style dan animasi.
@@ -30,7 +30,9 @@ Untuk deploy frontend ke Vercel gunakan framework Vite, output `dist`, dan set `
 - Agenda mengelompokkan jadwal mulai hari ini. Kalender mingguan bisa membuka tanggal lain. Filter disimpan di URL agar tetap aktif setelah kembali dari detail.
 - Riwayat berisi jadwal sebelum hari ini. Persentase kehadiran dihitung dari jadwal yang telah dimulai dengan status boolean. Nilai awal dari API tetap false, sehingga sesi mendatang ditampilkan sebagai Terjadwal dan sesi yang telah dimulai sebagai Tidak dihadiri sampai diperbarui.
 - Lampiran dapat dipilih atau ditarik ke form. Navigasi keluar dari form yang berubah meminta konfirmasi.
-- Akses jadwal tetap dibagi oleh akun yang sudah masuk. Gunakan data uji selama kebijakan akses belum dipisahkan.
+- Guru hanya melihat jadwal miliknya; admin dapat melihat seluruh jadwal, mengelola kepemilikan, dan melihat daftar akun dari menu akun. Isolasi diwajibkan oleh backend.
+- Laporan bulanan memiliki filter guru untuk admin, statistik kehadiran, grafik, dan ekspor PDF/XLSX. Bulan dan waktu mengikuti zona waktu perangkat. Persentase tidak menghitung jadwal mendatang.
+- PWA: buka Aplikasi & pengingat dari menu akun, lalu Pasang aplikasi. Pengingat 15 menit aktif ketika Eduvia terbuka dan diizinkan; tidak ada Web Push background. Gunakan file ICS dari detail jadwal untuk alarm kalender saat aplikasi tertutup. Service worker hanya cache halaman offline publik dan ikon; data pribadi tidak di-cache.
 
 ## Tampilan
 Menu navigasi desktop dan navigasi bawah di HP menggunakan rute yang sama. Tipografi menggunakan Cabinet Grotesk dari Fontshare, DM Sans dan Newsreader dari Fontsource. Animasi memakai Motion dan GSAP dengan dukungan preferensi gerakan terbatas.

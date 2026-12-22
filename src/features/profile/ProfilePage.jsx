@@ -123,7 +123,9 @@ export default function ProfilePage() {
                     <strong>{user.nama_lengkap}</strong>
                   </div>
                   <div className="profile-field">
-                    <small>ID akun</small>
+                    <small>
+                      ID akun · {user.role === "admin" ? "Admin" : "Guru"}
+                    </small>
                     <strong>#{user.id_user}</strong>
                   </div>
                 </div>

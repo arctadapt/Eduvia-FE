@@ -92,6 +92,25 @@ const router = createBrowserRouter(
           })}
         />
         <Route
+          path="/reports"
+          lazy={async () => ({
+            Component: (await import("../features/reports/ReportsPage"))
+              .default,
+          })}
+        />
+        <Route
+          path="/admin"
+          lazy={async () => ({
+            Component: (await import("../features/admin/AdminPage")).default,
+          })}
+        />
+        <Route
+          path="/app-settings"
+          lazy={async () => ({
+            Component: (await import("../features/app/AppPage")).default,
+          })}
+        />
+        <Route
           path="/profile"
           lazy={async () => ({
             Component: (await import("../features/profile/ProfilePage"))
